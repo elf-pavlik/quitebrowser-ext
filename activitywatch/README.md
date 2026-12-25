@@ -34,6 +34,11 @@ extension code:
 
 - `extensions/activitywatch.py` — Python extension using qutebrowser's tab,
   window, and audio APIs; no extra Python packages or Node runtime needed.
+- `aw-webui-qutebrowser.patch` — adds qutebrowser's Wayland app id
+  (`org.qutebrowser.qutebrowser`) and process name to aw-webui's browser
+  allowlist and regex so aw-webui includes the qutebrowser bucket in browser
+  views. The NixOS config builds patched aw-webui and serves it via
+  `aw-server --webpath`.
 
 ## Configuration
 
@@ -57,6 +62,10 @@ programs.qutebrowser.extraConfig = ''
 '';
 ```
 
+The NixOS/home-manager setup also builds a patched aw-webui with
+`aw-webui-qutebrowser.patch` and passes it to `aw-server` as `--webpath` so
+upstream aw-webui recognizes the qutebrowser bucket.
+
 ## Isolated test
 
 Use a temporary `--basedir` and point the extension at a test aw-server (or
@@ -79,10 +88,8 @@ curl -s http://127.0.0.1:5600/api/0/buckets/ | python3 -m json.tool
 
 ## Notes
 
-- `aw-watcher-web`'s browsers are listed in ActivityWatch's `aw-webui`; current
-  upstream `aw-webui` does not yet include a `qutebrowser` browser bucket / app
-  name mapping (`org.qutebrowser.qutebrowser`). The bucket uses the correct
-  `aw-watcher-web-qutebrowser_<hostname>` convention for raw queries and future
-  aw-webui support.
+- The default browser name is `qutebrowser` (bucket
+  `aw-watcher-web-qutebrowser_<hostname>`). Upstream `aw-webui` does not yet
+  include qutebrowser's app id; `aw-webui-qutebrowser.patch` adds it.
 - Event data mirrors `aw-watcher-web` fields. `tab_groups` fields are omitted
   because qutebrowser has no tab groups API.

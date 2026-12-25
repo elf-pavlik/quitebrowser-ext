@@ -1,0 +1,35 @@
+--- a/src/queries.ts
++++ b/src/queries.ts
+@@ -395,6 +395,7 @@
+   zen: ['app.zen_browser.zen'],
+   floorp: ['one.ablaze.floorp'],
+   helium: ['net.imput.helium'],
++  qutebrowser: ['org.qutebrowser.qutebrowser'],
+ };
+ 
+ // Returns a list of (browserName, bucketId) pairs for found browser buckets
+@@ -469,6 +470,7 @@
+   zen: '(?i)(zen)',
+   floorp: '(?i)(floorp)',
+   helium: '(?i)(helium)',
++  qutebrowser: '(?i)(qutebrowser)',
+ };
+ 
+ // Returns a list of active browser events (where the browser was the active window) from all browser buckets
+--- a/test/unit/queries.test.node.ts
++++ b/test/unit/queries.test.node.ts
+@@ -309,6 +309,14 @@
+       expect(re.test(name)).toBe(true);
+     }
+   });
++
++  test('qutebrowser pattern matches its Wayland app id and process name', () => {
++    const re = toRegex(browser_appname_regex.qutebrowser);
++    for (const name of ['org.qutebrowser.qutebrowser', 'qutebrowser', 'Qutebrowser']) {
++      expect(re.test(name)).toBe(true);
++    }
++    expect(browser_appnames.qutebrowser).toContain('org.qutebrowser.qutebrowser');
++  });
+ });
+ 
+ describe('chrome fork matching in generated query', () => {
