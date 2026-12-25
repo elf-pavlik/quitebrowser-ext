@@ -1,0 +1,7 @@
+node_modules/
+build/
+.cache/
+__pycache__/
+extensions/harper_page.js
+extensions/harper_worker.mjs
+extensions/harper_wasm_bg.wasm
