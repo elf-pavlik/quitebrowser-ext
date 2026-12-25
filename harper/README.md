@@ -119,6 +119,11 @@ suggestion popup and clicking `a` changes the text to `This is a test.`.
 
 ## Notes
 
+- Strict Trusted Types pages (for example YouTube's `require-trusted-types-for
+  'script'`) are supported: the build patches lint-framework's generated
+  `innerHTML`/`outerHTML` sinks and removes its FontAwesome `<style>` injection.
+- Scripts run only in the top-level frame because Qt's QWebChannel transport is
+  only available there.
 - `ApplicationWorld` is qutebrowser's isolated JavaScript world; it shares the
   DOM with the page but not page JS globals.
 - `QWebEngineScript` runs at `DocumentCreation`; the bootstrap waits for the DOM

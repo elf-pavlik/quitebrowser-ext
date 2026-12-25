@@ -37,6 +37,102 @@ async function resolveHarperRoot() {
   return extractedDir;
 }
 
+function replaceOnce(text, oldText, newText, label) {
+  if (!text.includes(oldText)) {
+    throw new Error(`Expected snippet not found (${label})`);
+  }
+  return text.replace(oldText, newText);
+}
+
+function trustTypesCompatibleSuggestionBox(source) {
+  let text = source;
+  text = replaceOnce(
+    text,
+    "import { icon } from '@fortawesome/fontawesome-svg-core';\nimport { faSliders } from '@fortawesome/free-solid-svg-icons';\n",
+    '',
+    'fontawesome imports',
+  );
+  text = replaceOnce(text, "import bookDownSvg from '../assets/bookDownSvg';\n", '', 'bookDownSvg import');
+  text = replaceOnce(
+    text,
+    "const settingsIconSvg = icon(faSliders).html.join('');\n",
+    '',
+    'settingsIconSvg',
+  );
+  text = replaceOnce(
+    text,
+    'const PANEL_GAP = 6;',
+    String.raw`function messageText(html: string): string {
+  return html
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(?:p|div|li|h[1-6])>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/\n{2,}/g, '\n')
+    .trim();
+}
+
+const PANEL_GAP = 6;`,
+    'messageText helper',
+  );
+  text = replaceOnce(
+    text,
+    "h('div', { className: 'harper-body', innerHTML: lint.message_html }, []),",
+    "h('div', { className: 'harper-body' }, messageText(lint.message_html)),",
+    'message innerHTML',
+  );
+  text = replaceOnce(
+    text,
+    "button('', () => runAndClose(() => actions.addToUserDictionary!([lint.problem_text])), {",
+    "button('↓', () => runAndClose(() => actions.addToUserDictionary!([lint.problem_text])), {",
+    'dictionary button label',
+  );
+  text = replaceOnce(
+    text,
+    "\t\t\t\t\t\t\tinnerHTML: bookDownSvg,\n",
+    '',
+    'bookDownSvg innerHTML',
+  );
+  text = replaceOnce(
+    text,
+    String.raw`h(
+						'span',
+						{
+							className: 'harper-settings-icon',
+							innerHTML: settingsIconSvg,
+							attributes: { 'aria-hidden': 'true' },
+						},
+						[],
+					),`,
+    String.raw`h(
+						'span',
+						{
+							className: 'harper-settings-icon',
+							attributes: { 'aria-hidden': 'true' },
+						},
+						'⚙',
+					),`,
+    'settings icon innerHTML',
+  );
+  return text;
+}
+
+function trustTypesCompatibleRenderBox(source) {
+  return replaceOnce(
+    source,
+    'this.shadowHost.outerHTML = this.shadowHost.outerHTML;',
+    'this.shadowHost.remove();',
+    'RenderBox outerHTML',
+  );
+}
+
 function harperPlugin() {
   return {
     name: 'harper',
@@ -55,6 +151,18 @@ function harperPlugin() {
         }
         return undefined;
       });
+      buildApi.onLoad(
+        { filter: /lint-framework\/lint\/(SuggestionBox|RenderBox)\.ts$/ },
+        async (args) => {
+          let contents = await readFile(args.path, 'utf8');
+          if (args.path.endsWith('SuggestionBox.ts')) {
+            contents = trustTypesCompatibleSuggestionBox(contents);
+          } else {
+            contents = trustTypesCompatibleRenderBox(contents);
+          }
+          return { contents, loader: 'ts' };
+        },
+      );
     },
   };
 }

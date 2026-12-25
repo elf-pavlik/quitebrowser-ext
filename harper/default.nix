@@ -22,6 +22,7 @@ pkgs.buildNpmPackage {
 
   installPhase = ''
     runHook preInstall
+    rm -rf extensions/__pycache__
     mkdir -p $out/harper/LICENSES
     cp register.py $out/harper/
     cp -r extensions $out/harper/

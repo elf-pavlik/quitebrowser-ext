@@ -264,7 +264,8 @@ def _insert_script(page, name: str, source: str) -> None:
     script.setSourceCode(source)
     script.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentCreation)
     script.setWorldId(QWebEngineScript.ScriptWorldId.ApplicationWorld)
-    script.setRunsOnSubFrames(True)
+    # QWebChannel's transport is injected only into the top-level frame.
+    script.setRunsOnSubFrames(False)
     page.scripts().insert(script)
 
 

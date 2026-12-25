@@ -279,6 +279,9 @@ function startFramework(lintProvider: LintProvider): void {
 }
 
 function boot(): void {
+  // The QWebChannel transport is only provided in the top-level frame.
+  if (window.top !== window) return;
+
   const transport = (globalThis as any).qt?.webChannelTransport;
   if (!transport) {
     console.error('[harper] Qt WebChannel transport is unavailable');
